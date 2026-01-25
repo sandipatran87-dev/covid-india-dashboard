@@ -1,22 +1,28 @@
+import axios from "axios";
+import Button from "react-bootstrap/Button";
+import "bootstrap/dist/css/bootstrap.min.css";
 
+export default function Api() {
 
-import axios from 'axios';
+  const api = () => {
+    console.log("Button clicked");
 
-import Button from 'react-bootstrap/Button';
-export default function Api(){
+    axios
+      .get("https://api.rootnet.in/covid19-in/stats/history")
+      .then((res) => {
+        console.log("API Data:", res.data);
+      })
+      .catch((err) => {
+        console.log("API Error:", err);
+      });
+  };
 
-  let api=()=>{
- axios.get("https://api.covid19india.org/data.json")
- .then(res=>{
-    console.log(res.data)
- })
-
-  }
-
-    return(
-  <>
-       <h1>API Call</h1>
-        <Button variant="success"onClick={api}>Success</Button>
-  </>
-    )
+  return (
+    <>
+      <h1>API Call</h1>
+      <Button variant="success" onClick={api}>
+        Success
+      </Button>
+    </>
+  );
 }
