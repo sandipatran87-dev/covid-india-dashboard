@@ -13,7 +13,6 @@ export default function Api(){
 
   }
 
-
     return(
   <>
        <h1>API Call</h1>
