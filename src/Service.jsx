@@ -5,13 +5,27 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 
 export default function Service() {
-  const [stats, setStats] = useState(null);
+  // table states
+  const [item, setData] = useState([]);
+  const [lo, setloc] = useState([]);
+  const [id, setInde] = useState([]);
+  const [fr, setFore] = useState([]);
+  const [Dt, setDeat] = useState([]);
+
+  // summary cards
+  const [ttl, setTtl] = useState(0);
+  const [Ind, setInd] = useState(0);
+  const [rf, setTfr] = useState(0);
+  const [dt, setTDet] = useState(0);
+
   const [loading, setLoading] = useState(false);
 
-  // Load API on page load
-  useEffect(() => {
-    api();
-  }, []);
+  const cards = [
+    { title: "Confirmed", value: ttl, subtitle: "from last month", bg: "#5b21b6", icon: "bi bi-download" },
+    { title: "Recovered", value: Ind, subtitle: "from last month", bg: "#f59e0b", icon: "bi bi-cart" },
+    { title: "Deaths", value: rf, subtitle: "from last month", bg: "#9333ea", icon: "bi bi-people" },
+    { title: "Active", value: dt, subtitle: "from last month", bg: "#14b8a6", icon: "bi bi-display" },
+  ];
 
   const api = () => {
     setLoading(true);
@@ -19,29 +33,44 @@ export default function Service() {
     axios
       .get("https://api.rootnet.in/covid19-in/stats/history")
       .then((res) => {
-        const latest = res.data.data.at(-1).summary;
+        const last = res.data.data.length - 1;
+        const regional = res.data.data[last].regional;
+        const summary = res.data.data[last].summary;
 
-        setStats({
-          confirmed: latest.total,
-          recovered: latest.discharged,
-          deaths: latest.deaths,
-          active: latest.total - latest.discharged - latest.deaths,
-        });
+        // table data
+        setData(regional.map((r) => r.loc));
+        setloc(regional.map((r) => r.confirmedCasesIndian));
+        setInde(regional.map((r) => r.confirmedCasesForeign));
+        setFore(regional.map((r) => r.discharged));
+        setDeat(regional.map((r) => r.deaths));
+
+        // summary cards
+        setTtl(summary.total);
+        setInd(summary.discharged);
+        setTfr(summary.deaths);
+        setTDet(summary.confirmedCasesForeign);
 
         setLoading(false);
       })
       .catch((err) => {
-        console.log("API Error:", err);
+        console.error(err);
         setLoading(false);
       });
   };
 
-  const cards = [
-    { title: "Confirmed", value: stats?.confirmed || "—", subtitle: "India Total", bg: "#5b21b6", icon: "bi bi-activity" },
-    { title: "Recovered", value: stats?.recovered || "—", subtitle: "Till date", bg: "#14b8a6", icon: "bi bi-heart-pulse" },
-    { title: "Deaths", value: stats?.deaths || "—", subtitle: "Till date", bg: "#9333ea", icon: "bi bi-x-circle" },
-    { title: "Active", value: stats?.active || "—", subtitle: "Current", bg: "#f59e0b", icon: "bi bi-exclamation-triangle" },
-  ];
+  useEffect(() => {
+    api();
+  }, []);
+
+  // build table rows dynamically
+  const services = item.map((locName, i) => ({
+    id: i + 1,
+    name: locName,
+    indian: lo[i],
+    foreign: id[i],
+    discharged: fr[i],
+    deaths: Dt[i],
+  }));
 
   return (
     <>
@@ -57,28 +86,12 @@ export default function Service() {
       </nav>
 
       <div className="d-flex bg-light min-vh-100">
-
         {/* Sidebar */}
-        <div className="bg-white border-end" style={{ width: "250px" }}>
-          <div className="p-3 fw-bold fs-5">Workspace</div>
-          <ul className="list-unstyled px-3 text-muted">
-            <li className="py-2 fw-semibold text-primary">Overview</li>
-            <li className="py-2">Dashboards</li>
-            <li className="py-2">Default</li>
-            <li className="py-2">Minimal</li>
-            <li className="py-2">Analytics</li>
-            <li className="py-2">Accounting</li>
-            <li className="py-2">Orders</li>
-            <li className="py-2">Projects</li>
-            <li className="py-2">Layouts</li>
-            <li className="py-2">Pages</li>
-          </ul>
-        </div>
+        
 
         {/* Main Content */}
         <div className="flex-grow-1">
           <div className="container-fluid px-4 mt-4">
-
             {/* Header */}
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h4>COVID India Dashboard</h4>
@@ -87,9 +100,7 @@ export default function Service() {
               </Button>
             </div>
 
-            {loading && (
-              <div className="alert alert-info">Loading COVID API...</div>
-            )}
+            {loading && <div className="alert alert-info">Loading COVID API...</div>}
 
             {/* Cards */}
             <div className="row g-4">
@@ -109,119 +120,43 @@ export default function Service() {
                           <i className={`${card.icon} fs-4`}></i>
                         </div>
                       </div>
-                      <small className="d-block mt-3 opacity-75">
-                        {card.subtitle}
-                      </small>
+                      <small className="d-block mt-3 opacity-75">{card.subtitle}</small>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Revenue + Segments (Static like image) */}
+            {/* Table */}
             <div className="row mt-4">
+              <div className="col-12">
+                <table className="table table-hover table-striped align-middle text-center">
+                  <thead className="table-dark">
+                    <tr>
+                      <th>#</th>
+                      <th>Loc</th>
+                      <th>Indian</th>
+                      <th>Foreign</th>
+                      <th>Discharged</th>
+                      <th>Deaths</th>
+                    </tr>
+                  </thead>
 
-              {/* Revenue */}
-              <div className="col-lg-8">
-                <div className="card shadow-sm">
-                  <div
-                    className="card-header text-white fw-bold d-flex justify-content-between align-items-center"
-                    style={{ background: "#5b21b6" }}
-                  >
-                    <div>
-                      Revenue Breakdown
-                      <div className="small fw-normal">
-                        Compared to previous year
-                      </div>
-                    </div>
-                    <div>
-                      <i className="bi bi-download me-3"></i>
-                      <i className="bi bi-printer"></i>
-                    </div>
-                  </div>
-
-                  <div className="card-body">
-                    <div className="row">
-                      <div className="col-md-4">
-                        <small className="text-muted">Actual Revenue</small>
-                        <h4 className="fw-bold">$59,482</h4>
-
-                        <small className="text-muted">Revenue Target</small>
-                        <h5 className="fw-bold">$50,000</h5>
-
-                        <small className="text-muted">Goal</small>
-                        <h5 className="fw-bold text-success">119%</h5>
-                      </div>
-
-                      <div className="col-md-8">
-                        {["January","February","March","April","May","June"].map(
-                          (m, i) => (
-                            <div key={i} className="mb-2">
-                              <small>{m}</small>
-                              <div className="progress" style={{ height: "14px" }}>
-                                <div
-                                  className="progress-bar"
-                                  style={{
-                                    width: `${(i + 1) * 15}%`,
-                                    background: "#7c3aed",
-                                  }}
-                                ></div>
-                              </div>
-                            </div>
-                          )
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="card-footer text-end text-primary fw-semibold">
-                    OPEN REPORT <i className="bi bi-arrow-right"></i>
-                  </div>
-                </div>
+                  <tbody>
+                    {services.map((s) => (
+                      <tr key={s.id}>
+                        <td>{s.id}</td>
+                        <td className="fw-semibold">{s.name}</td>
+                        <td>{s.indian}</td>
+                        <td>{s.foreign}</td>
+                        <td>{s.discharged}</td>
+                        <td>{s.deaths}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-
-              {/* Segments */}
-              <div className="col-lg-4 mt-4 mt-lg-0">
-                <div className="card shadow-sm">
-                  <div
-                    className="card-header text-white fw-bold"
-                    style={{ background: "#5b21b6" }}
-                  >
-                    Segments
-                    <div className="small fw-normal">
-                      Revenue sources
-                    </div>
-                  </div>
-
-                  <div className="card-body">
-                    <div className="text-center">
-                      <div
-                        className="rounded-circle mx-auto"
-                        style={{
-                          width: "180px",
-                          height: "180px",
-                          background:
-                            "conic-gradient(#5b21b6 0% 45%, #14b8a6 45% 70%, #9333ea 70% 88%, #f59e0b 88% 100%)",
-                        }}
-                      ></div>
-                    </div>
-
-                    <ul className="list-unstyled mt-3">
-                      <li><span className="badge me-2" style={{ background: "#5b21b6" }}></span> Alpha</li>
-                      <li><span className="badge me-2" style={{ background: "#14b8a6" }}></span> Beta</li>
-                      <li><span className="badge me-2" style={{ background: "#9333ea" }}></span> Gamma</li>
-                      <li><span className="badge me-2" style={{ background: "#f59e0b" }}></span> Delta</li>
-                    </ul>
-                  </div>
-
-                  <div className="card-footer text-end text-primary fw-semibold">
-                    OPEN REPORT <i className="bi bi-arrow-right"></i>
-                  </div>
-                </div>
-              </div>
-
             </div>
-
           </div>
         </div>
       </div>
