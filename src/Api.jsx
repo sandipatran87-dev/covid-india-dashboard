@@ -6,8 +6,13 @@ import Modal from 'react-bootstrap/Modal';
 import axios from "axios";
 export default function Api() {
   const [item, setData] = useState([]);
+  // update
+   const [id, setid] = useState("");
+   const [unm, setuName] = useState("");
+  const [uct, setuCity] = useState("");
+  const [umob, setuMob] = useState([]);
 
- // butene
+ // save
   const [nm, setName] = useState("");
   const [ct, setCity] = useState("");
   const [mob, setMob] = useState([]);
@@ -19,8 +24,21 @@ export default function Api() {
   let hndlct=(e)=>{setCity(e.target.value)}
   let hndlmb=(e)=>{setMob(e.target.value)}
 
+  // Update 
+
+
+   let uhndlnm=(e)=>{setuName(e.target.value)}
+  let uhndlct=(e)=>{setuCity(e.target.value)}
+  let uhndlmb=(e)=>{setuMob(e.target.value)}
+
+
+
+    const [ushow, setuShow] = useState(false);
+  const uandleClose = () => setuShow(false);
+  const uandleShow = () => setuShow(true);
+
   let addstude=()=>{
-    alert(nm+ct+mob)
+   
     const dt={
       name:nm,
       city:ct,
@@ -30,11 +48,57 @@ export default function Api() {
      .then(res=>{
       alert("Success")
       api()
+
        setShow(false);
 
      })
+
   }
 
+
+
+   let getdata=(id,nm,ct,mob)=>{
+    setid(id)
+    setuName(nm)
+    setuCity(ct)
+    setuMob(mob)
+    uandleShow()
+   }
+
+  //udtstude
+
+  
+  let updtsude=()=>{
+   
+    const dt={
+      name:unm,
+      city:uct,
+      mob:umob,
+      id:id
+    }
+     axios.put("http://localhost:8080/stud/updt",dt)
+     .then(res=>{
+      alert("Update Success")
+      api()
+
+       setuShow(false);
+
+     })
+
+  }
+
+   let del=(id)=>{
+      alert(id)
+
+      axios.delete("http://localhost:8080/stud/delete/"+id)
+      .then(res=>{
+        alert("Delete Successfully....!")
+         api()
+         setShow(false);
+
+      })
+
+     }
 
   const api = () => {
     axios
@@ -57,6 +121,10 @@ export default function Api() {
         Add Student
       </Button>
 
+
+
+         {/*save*/}
+
         <Modal show={show} onHide={handleClose}>
         <Modal.Header closeButton>
           <Modal.Title>Add new Student</Modal.Title>
@@ -65,7 +133,7 @@ export default function Api() {
           <Form.Control type="text" onChange={hndlnm} placeholder="Enter a name:" />
       <br />
 
-         <Form.Control type="text"onChange={hndlct}   placeholder="Enter a City:" />
+         <Form.Control type="text" onChange={hndlct}   placeholder="Enter a City:" />
       <br />
 
         <Form.Control type="number" onChange={hndlmb} placeholder="Enter a Mobile:" />
@@ -82,6 +150,35 @@ export default function Api() {
         </Modal.Footer>
       </Modal>
 
+      {/*update */}
+      
+      
+      
+        <Modal show={ushow} onHide={uandleClose}>
+        <Modal.Header closeButton>
+          <Modal.Title>Update Student</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Form.Control type="text" value={unm} onChange={uhndlnm} placeholder="Enter a name:" />
+      <br />
+
+         <Form.Control type="text"value={uct} onChange={uhndlct}   placeholder="Enter a City:" />
+      <br />
+
+        <Form.Control type="number"value={umob} onChange={uhndlmb} placeholder="Enter a Mobile:" />
+      <br />
+
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={uandleClose}>
+            Close
+          </Button>
+          <Button variant="primary"onClick={updtsude} >
+            Update Changes
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
       <table className="table table-hover table-striped align-middle text-center">
         <thead className="table-dark">
           <tr>
@@ -89,6 +186,7 @@ export default function Api() {
             <th>Name</th>
             <th>City</th>
             <th>Mobile</th>
+             <th>Action</th>
           </tr>
         </thead>
 
@@ -99,6 +197,8 @@ export default function Api() {
               <td className="fw-semibold">{s.name}</td>
               <td>{s.city}</td>
               <td>{s.mob}</td>
+              <td> <Button variant="danger"onClick={() => del(s.id)}>Delete</Button>
+               <Button variant="warning"onClick={() => getdata(s.id,s.name,s.city,s.mob)}>Warning</Button></td>
             </tr>
           ))}
         </tbody>
